@@ -9,10 +9,10 @@ This repository is a minimal downstream of `Viren070/docker-compose-template` fo
 - authelia
 - crowdsec
 - nzbhydra2
+- seanime
 - stremthru
 - syncio
 - traefik
-- watchtower
 
 Do not reintroduce unrelated template applications during upstream merges.
 

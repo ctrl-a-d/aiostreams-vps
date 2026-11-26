@@ -1,0 +1,27 @@
+services:
+  seanime:
+    image: umagistr/seanime:latest-rootless
+    container_name: seanime
+    volumes:
+      - ${DOCKER_DATA_DIR}/seanime/anime:/anime
+      - ${DOCKER_DATA_DIR}/seanime/downloads:/downloads
+      - ${DOCKER_DATA_DIR}/seanime/config:/home/seanime/.config/Seanime
+    expose:
+      - 43211
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.seanime.rule=Host(`${SEANIME_HOSTNAME:?}`)"
+      - "traefik.http.routers.seanime.entrypoints=websecure"
+      - "traefik.http.routers.seanime.tls.certresolver=letsencrypt"
+      - "traefik.http.services.seanime.loadbalancer.server.port=43211"
+      - "traefik.http.routers.seanime.middlewares=authelia@docker"
+    healthcheck:
+      test: wget -qO- http://localhost:43211/
+      interval: 5m
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    profiles:
+      - seanime
+      - all

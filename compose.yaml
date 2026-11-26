@@ -5,9 +5,9 @@ include:
   - apps/crowdsec/compose.yaml
   - apps/nzbhydra2/compose.yaml
   - apps/stremthru/compose.yaml
+  - apps/seanime/compose.yaml
   - apps/syncio/compose.yaml
   - apps/traefik/compose.yaml
-  - apps/watchtower/compose.yaml
 
 networks:
   default:

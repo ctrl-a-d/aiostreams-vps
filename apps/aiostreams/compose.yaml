@@ -2,6 +2,8 @@ services:
   aiostreams:
     image: ghcr.io/viren070/aiostreams:${AIOSTREAMS_TAG:-latest}
     container_name: aiostreams
+    # Single-instance orphan-lock recovery before the upstream server starts.
+    command: ["--import", "/app/local-startup-locks.mjs", "/app/packages/server/dist/server.js"]
     restart: unless-stopped
     expose:
       - 3000
@@ -15,6 +17,7 @@ services:
       - "traefik.http.routers.aiostreams.middlewares=authelia@docker"
     volumes:
       - ${DOCKER_DATA_DIR}/aiostreams:/app/data
+      - ./startup-locks.mjs:/app/local-startup-locks.mjs:ro
     profiles:
       - aiostreams
       - all

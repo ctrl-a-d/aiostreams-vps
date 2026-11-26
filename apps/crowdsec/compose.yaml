@@ -3,7 +3,7 @@ services:
     image: crowdsecurity/crowdsec
     restart: unless-stopped
     container_name: crowdsec
-    ports:
+    expose:
       - 8080
       - 7422
     environment:
@@ -14,9 +14,11 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.middlewares.crowdsec.plugin.bouncer.enabled=true"
-      - "traefik.http.middlewares.crowdsec.plugin.bouncer.logLevel=debug"
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.logLevel=INFO"
       - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdseclapikey=${CROWDSEC_LAPI_KEY:?}"
       - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdsecappsecenabled=true"
+      # v1.8.x rejects HTTP/2+ POST/PUT/PATCH without Content-Length by default; keep inspecting headers only, as v1.3.0 did
+      - "traefik.http.middlewares.crowdsec.plugin.bouncer.crowdsecAppsecUnreadableBodyBlock=false"
     volumes:
       - ${DOCKER_DATA_DIR}/traefik:/var/log/traefik:ro
       - ${DOCKER_DATA_DIR}/crowdsec:/var/lib/crowdsec/data/
