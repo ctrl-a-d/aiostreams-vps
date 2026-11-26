@@ -1,6 +1,13 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   nzbhydra2:
     image: ghcr.io/hotio/nzbhydra2:latest
+    logging: *default-logging
     container_name: nzbhydra2
     restart: unless-stopped
     expose:

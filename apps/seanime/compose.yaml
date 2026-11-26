@@ -1,6 +1,13 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   seanime:
     image: umagistr/seanime:latest-rootless
+    logging: *default-logging
     container_name: seanime
     volumes:
       - ${DOCKER_DATA_DIR}/seanime/anime:/anime

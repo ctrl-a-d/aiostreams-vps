@@ -1,15 +1,17 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   aiometadata:
     image: ghcr.io/cedya77/aiometadata:latest
+    logging: *default-logging
     container_name: aiometadata
     restart: unless-stopped
     expose:
       - ${PORT:-3232}
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "512m"
-        max-file: "3"
     env_file:
       - .env
     environment:
@@ -31,7 +33,8 @@ services:
       - all
 
   aiometadata_redis:
-    image: redis:latest
+    image: redis:8
+    logging: *default-logging
     container_name: aiometadata_redis
     restart: unless-stopped
     volumes:

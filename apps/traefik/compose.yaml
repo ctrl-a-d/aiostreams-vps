@@ -1,6 +1,13 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   traefik:
     image: traefik:v3
+    logging: *default-logging
     container_name: traefik
     restart: unless-stopped
     environment:
