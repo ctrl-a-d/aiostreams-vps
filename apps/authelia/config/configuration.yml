@@ -736,13 +736,6 @@ access_control:
     - domain_regex: '^({{ env "TEMPLATE_STREMIO_ADDON_HOSTNAMES" | replace "," "|" | replace "." "\\." | replace " " "" }})$'
       policy: 'bypass'
 
-    ## Hydra instance
-    - domain: '{{ env "TEMPLATE_NZBHYDRA2_HOSTNAME" }}'
-      policy: 'bypass'
-      resources:
-        - '^/api.*$'
-        - '^/getnzb\/api.*$'
-
     - domain: '*.{{ env "TEMPLATE_DOMAIN" }}'
       policy: 'two_factor'
 
