@@ -731,6 +731,7 @@ access_control:
         - '.*?/configure($|/.*$|\?.*$)'
         - '.*?/(stremio|sidekick|admin|watch)($|\?.*$)'
         - '^/$'
+        - '(?i)^/api/(config|dashboard)([/?].*)?$'
       policy: 'two_factor'
     ## ensure other resources for stremio addons bypass authentication
     - domain_regex: '^({{ env "TEMPLATE_STREMIO_ADDON_HOSTNAMES" | replace "," "|" | replace "." "\\." | replace " " "" }})$'
