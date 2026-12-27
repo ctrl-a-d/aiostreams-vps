@@ -31,6 +31,7 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=${DOCKER_NETWORK?}"
+      - "--providers.file.filename=/etc/traefik/dynamic.yaml"
   
       - "--entryPoints.web.address=:80"
       - "--entryPoints.websecure.address=:443"
@@ -41,13 +42,14 @@ services:
       - "--entryPoints.web.http.redirections.entryPoint.permanent=false"
 
       # setup forwarded headers and proxy protocol for trusted proxies
+      # CLOUDFLARE_IPS is trusted for X-Forwarded-For only, never for the PROXY protocol
       - "--entryPoints.web.forwardedHeaders.insecure=false"
       - "--entryPoints.web.proxyProtocol.insecure=false"
-      - "--entryPoints.web.forwardedHeaders.trustedIPs=${TRUSTED_IPS}"
+      - "--entryPoints.web.forwardedHeaders.trustedIPs=${TRUSTED_IPS}${CLOUDFLARE_IPS:+,${CLOUDFLARE_IPS}}"
       - "--entryPoints.web.proxyProtocol.trustedIPs=${TRUSTED_IPS}"
       - "--entryPoints.websecure.forwardedHeaders.insecure=false"
       - "--entryPoints.websecure.proxyProtocol.insecure=false"
-      - "--entryPoints.websecure.forwardedHeaders.trustedIPs=${TRUSTED_IPS}"
+      - "--entryPoints.websecure.forwardedHeaders.trustedIPs=${TRUSTED_IPS}${CLOUDFLARE_IPS:+,${CLOUDFLARE_IPS}}"
       - "--entryPoints.websecure.proxyProtocol.trustedIPs=${TRUSTED_IPS}"
 
       # allow all encoded characters in path params
@@ -66,7 +68,7 @@ services:
       - "--entryPoints.websecure.http.encodedcharacters.allowencodedquestionmark=true"
       - "--entryPoints.websecure.http.encodedcharacters.allowencodedhash=true"
 
-      - "--entryPoints.websecure.http.middlewares=crowdsec@docker"
+      - "--entryPoints.websecure.http.middlewares=hsts@file,crowdsec@docker"
       - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
       - "--certificatesresolvers.letsencrypt.acme.email=${LETSENCRYPT_EMAIL?}"
       - "--certificatesresolvers.letsencrypt.acme.storage=/data/acme.json"
@@ -77,6 +79,7 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "${DOCKER_DATA_DIR}/traefik:/data"
+      - ./dynamic.yaml:/etc/traefik/dynamic.yaml:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.api.rule=Host(`${TRAEFIK_HOSTNAME?}`)"
